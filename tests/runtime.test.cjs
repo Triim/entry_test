@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+(async()=>{let workers=[],timers=new Map(),seq=0;class Worker{constructor(){this.messages=[];workers.push(this);}postMessage(job){this.messages.push(job);}terminate(){this.terminated=true;}send(data){this.onmessage({data});}}
+const ctx=vm.createContext({Worker,Promise,Error,setTimeout:(fn,delay)=>{const id=++seq;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id)});vm.runInContext(fs.readFileSync('python-runtime.js','utf8'),ctx);const R=ctx.PythonRuntime,flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+const first=R.execute({id:1}),second=R.execute({id:2});await flush();assert.equal(workers.length,1);workers[0].send({ready:true});await flush();assert.equal(workers[0].messages.length,1);workers[0].send({result:{value:1}});assert.equal((await first).value,1);await flush();assert.equal(workers[0].messages.length,2);workers[0].send({result:{value:2}});assert.equal((await second).value,2);
+const infinite=R.execute({id:3});const rejected=assert.rejects(infinite,/3 seconds/);await flush();[...timers.values()].find(t=>t.delay===3000).fn();await rejected;assert(workers[0].terminated);
+const failure=R.execute({id:4});const loadFailure=assert.rejects(failure,e=>e.runtimeUnavailable===true);await flush();workers[1].send({error:'Python could not load.'});await loadFailure;
+const retry=R.execute({id:5});await flush();assert.equal(workers.length,3);workers[2].send({ready:true});await flush();workers[2].send({result:{value:5}});assert.equal((await retry).value,5);
+console.log('PASS: Python job serialization, timeout termination, load failure classification and retry.');})().catch(e=>{console.error(e);process.exitCode=1;});

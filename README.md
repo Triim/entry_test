@@ -1,57 +1,47 @@
 # IOAI Spain qualification prototype
 
-One static website compares **Classic** and **Interactive** assessment formats. Each mode contains 20 tasks: five each in Mathematics, Logic & Patterns, Programming without Syntax, and Python Programming. Each task earns one point. Submission shows the total, every answer's correctness, and worked solutions. Section metadata remains internal. Answers can be revised after viewing results for prototype review.
+Two independent assessments implement `docs/CLASSIC_ASSESSMENT_SPEC.md` and `docs/INTERACTIVE_ASSESSMENT_SPEC.md`. Each has twenty tasks in easy/medium/hard order, five per domain. The homepage, separate instructions, Data Collection Requirements and Participant Selection pages are preserved.
 
 ## Launch
 
-Open `index.html` directly in a modern browser, or serve this directory:
-
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then visit `http://localhost:8000`. No installation, build, external requests, or runtime dependencies are required. Relative asset URLs work under a GitHub Pages repository subpath. No deployment configuration was changed.
+Open http://127.0.0.1:8000. Use HTTP rather than opening files directly: Python needs a worker. Internet access to jsDelivr is needed for the pinned Pyodide 0.29.2 runtime. No build or backend is required. Relative URLs support a repository subpath. No production Pages deployment is changed.
 
-## Behavior and implementation
+Classic uses traditional answers, trace questions and Python writing. Interactive uses editable plots, geometric points, patterns, card sorting, robot and swap programs, balls, experiments, circuits, grids, decision trees, state machines and actual Python execution visualizations. Natural output is available; grading runs only after the assessment-wide Submit. A review page allows navigation before submission.
 
-The homepage links to separate Classic and Interactive instruction pages, Data Collection Requirements, and Participant Selection. Start test resumes the selected mode. The in-test mode switch preserves independent state.
+Both modes autosave independently under localStorage key `ioai-qualification-v3`. Older prototype answers are left untouched because task meanings changed. Answers, code, experiments, undo history, navigation and submitted results persist. Blocked storage falls back to memory. Reset clears a task answer, but never refunds Black Box experiments. Undo restores answers without restoring experiment budgets.
 
-The banks are independent: `classic-tasks.js` owns traditional questions, while `interactive-tasks.js` owns constructions, bounded simulations and validators. `tasks.js` only registers the two banks. `interactive-ui.js` provides keyboard-operable construction and experimentation controls; `script.js` provides navigation, persistence and results. The neutral visual design is shared across all pages.
+Subject labels are visible for review. Hide them with `assessment.html?mode=interactive&subjects=hidden` or set `window.ASSESSMENT_CONFIG={showSubjects:false}` before script initialization. Difficulty is never displayed.
 
-Each mode saves answers, undo history, experiments, current question and submission state in local storage (`ioai-prototype-v2`). Earlier `ioai-prototype-v1` data is retained untouched, because its answers belong to different questions. Blocked storage falls back to memory. No telemetry or data transmission is implemented.
+## Python
 
-Python tasks require Python syntax and semantics. The browser simulates a finite set of editable statements and expressions; it never executes participant-supplied code. Construction validators accept alternatives that meet the requirements. Runs show state and output rather than final correctness.
+A dedicated worker loads pinned Pyodide, executes real Python in fresh namespaces, and returns JSON results. Startup has a 45-second deadline; execution has a 3-second deadline followed by worker termination and recovery. Jobs serialize so a pending Run cannot interfere with final grading. Imports, private attributes and private names are rejected; only a reviewed set of builtins is supplied. No DOM or application state is sent to the worker. Runtime loading failures remain visible and prevent partial final results. Classic code executes only on final submission. Code-writing answers are graded by behavior across multiple inputs.
 
-- `docs/TASK_MATRIX.md`: independent task overviews, provisional difficulty, original mechanics and design references.
-- `docs/REFERENCE_SOLUTIONS.md`: worked solutions and validation scope.
-- `docs/TECHNICAL_HANDOVER.md`: production assessment considerations.
+This is inspectable client-side prototype grading, not a production security boundary. Do not use it to deliver a secure selection assessment.
 
-## Verification
+## Tests
+
+Dependency-free model, shell and CPython suites:
 
 ```sh
 node tests/assessment.test.cjs
-node tests/shell.test.cjs
-node tests/navigation.test.cjs
 node tests/interactions.test.cjs
 node tests/python.test.cjs
-node --check script.js
-node --check tasks.js
+node tests/runtime.test.cjs
+node tests/shell.test.cjs
+node tests/navigation.test.cjs
 ```
 
-The tests independently solve all 40 tasks, enumerate small construction spaces, check alternative solutions and invalid inputs, cross-check Python simulations against Python 3, exercise bound controls, render all 40 tasks, score both modes, and check navigation, persistence and escaping. Shell tests use a minimal DOM harness, not a browser engine.
+Optional real-browser suite (installed Google Chrome required), with the server running:
 
-Responsive breakpoints, semantic navigation, labeled fields, native keyboard controls, focus styling/restoration and readable text are implemented. Actual browser rendering, keyboard traversal and screen-reader testing remain unverified: the browser tool blocked local-file access. Perform these checks before a participant pilot. Client-side validation is suitable only for this prototype; production requires secure validation as described in the handover. Difficulty is an estimate, not empirically calibrated.
+```sh
+npm install --prefix /tmp/ioai-test-tools playwright
+PLAYWRIGHT_PATH=/tmp/ioai-test-tools/node_modules/playwright node tests/browser.test.cjs
+```
 
-## Content references
+`ASSESSMENT_URL` can target another local URL/subpath. Browser tests check controls, dragging and keyboard alternatives, real Pyodide, timeout/recovery, persistence, final submission and mobile widths. Manual screen-reader and real mobile-device testing are still needed before a participant pilot.
 
-Original tasks draw on accessible mathematical reasoning and computational-thinking formats. The supplied reference landing pages were accessible during review:
-
-- [ONIA Brazil](https://www.oniabrasil.com.br/page1.html): national competition and published assessment resources.
-- [Bebras Spain 2025](https://sites.google.com/ucm.es/retos-bebras-es/reto-2025): short accessible reasoning tasks and decomposition/pattern skills.
-- [UK Bebras](https://www.bebras.uk/): accessible interactive tasks with automatic marking.
-- [Canguro 2026](https://canguromat.es/pruebas-2026/): graded mathematical challenge resources.
-- [UKMT Intermediate 2026](https://ukmt.org.uk/free-past-papers/intermediate-mathematical-challenge-2026): mathematical challenge resources.
-
-Published problems were not copied. This review used the reference pages, not an exhaustive review of their linked papers.
-
-Work is isolated on `feature/ioai-qualification-prototype`; `main` and the existing Pages deployment are preserved.
+See the task matrix, reference solutions, implementation report and technical handover in `docs/`.

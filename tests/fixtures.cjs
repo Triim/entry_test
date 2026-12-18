@@ -1,0 +1,5 @@
+const I=require('../interactive-tasks');
+module.exports={
+ classic:{P3:['count + 1','total / count'],P5:'def count_increases(values):\n    return sum(values[i] > values[i-1] for i in range(1,len(values)))'},
+ interactive:{M1:[2.5,11.5],L1:['triangle','triangle','triangle'],A1:[...Array(7).fill('R'),...Array(4).fill('U')],P1:'2',M2:[4,3],L2:['B','A','A','B','A'],A2:[0,2,1,3,2],P2:'size >= 5',M3:[...Array(6).fill('red'),...Array(4).fill('blue'),...Array(2).fill('yellow')],L3:[13,22,33],A3:{gates:[{op:'AND',u:'A',v:'B'},{op:'OR',u:'G1',v:'C'}],output:'G2'},P3:'def transform(values):\n    return [min(x,5) for x in values]',M4:[0,1,2,8,9,10,3,4,5,6],L4:[0,2,4,8],A4:[0,'>0','add'],P4:'def move(commands):\n    position = 0\n    for command in commands:\n        if command == "R":\n            position += 1\n        else:\n            position -= 1\n    return position',M5:[1,-1,3,-2],L5:['red','circle','circle','A','B','C','D'],A5:['A','B','B','C','C','A'],P5:'def choose_candidate(quality,cost):\n    return max(range(len(quality)), key=lambda i:2*quality[i]-cost[i])'}
+};

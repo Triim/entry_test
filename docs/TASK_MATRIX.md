@@ -1,65 +1,38 @@
-# Independent assessment task banks
+# Implemented task matrix
 
-Each bank contains five tasks in each of four sections. Difficulty labels are provisional, not calibrated; both span accessible reasoning through multi-step construction. IDs are local to a bank and do not imply correspondence.
+Authoritative order: eight easy, eight medium, four hard. Difficulty is internal metadata and never rendered. Each domain has 2/2/1 tasks in each bank. Subject labels default to visible; use `?subjects=hidden` or `window.ASSESSMENT_CONFIG = {showSubjects:false}` to hide them.
 
-## Classic
+| # | Classic | Interactive | Domain | Internal difficulty |
+|---:|---|---|---|---|
+| 1 | M1 — Growing storage | M1 — Fit the relationship | Mathematics | easy |
+| 2 | L1 — Symbol machine | L1 — Complete the pattern | Logic & Patterns | easy |
+| 3 | A1 — Keep the largest | A1 — Program the robot | Programming without Syntax | easy |
+| 4 | P1 — Processing a measurement | P1 — Move the object | Python Programming | easy |
+| 5 | M2 — Choosing a location | M2 — Closest objects | Mathematics | easy |
+| 6 | L2 — Two groups | L2 — Sort the unknown | Logic & Patterns | easy |
+| 7 | A2 — Image instructions | A2 — Organize the data | Programming without Syntax | easy |
+| 8 | P2 — Count the values | P2 — Sort the objects | Python Programming | easy |
+| 9 | M3 — Robot codes | M3 — Build the probability | Mathematics | medium |
+| 10 | L3 — Hidden operation | L3 — Black Box | Logic & Patterns | medium |
+| 11 | A3 — Broken counter | A3 — Build the logic circuit | Programming without Syntax | medium |
+| 12 | P3 — Average of selected values | P3 — Transform the measurements | Python Programming | medium |
+| 13 | M4 — The sensor | M4 — Build the shape | Mathematics | medium |
+| 14 | L4 — One more experiment | L4 — Discover the system | Logic & Patterns | medium |
+| 15 | A4 — Find the matching pair | A4 — Debug the algorithm | Programming without Syntax | medium |
+| 16 | P4 — Longest streak | P4 — Debug the robot | Python Programming | medium |
+| 17 | M5 — Limited resources | M5 — Balance the system | Mathematics | hard |
+| 18 | L5 — Unknown devices | L5 — Build the decision tree | Logic & Patterns | hard |
+| 19 | A5 — Secret number | A5 — Build the automaton | Programming without Syntax | hard |
+| 20 | P5 — Moving measurements | P5 — Choose the best candidate | Python Programming | hard |
 
-| ID | Section | Problem | Format | Estimated difficulty |
-|---|---|---|---|---|
-| M1 | Mathematics | Last digit | number | Easy |
-| M2 | Mathematics | Largest rectangle | number | Easy |
-| M3 | Mathematics | Palindromes | number | Intermediate |
-| M4 | Mathematics | Two draws | choice | Intermediate |
-| M5 | Mathematics | Non-neighbouring choices | number | Challenging |
-| L1 | Logic & Patterns | Locked code | number | Easy |
-| L2 | Logic & Patterns | Who is telling the truth? | choice | Easy |
-| L3 | Logic & Patterns | Instant codes | multi | Intermediate |
-| L4 | Logic & Patterns | Disprove a claim | multi | Intermediate |
-| L5 | Logic & Patterns | Counter replacement | choice | Challenging |
-| C1 | Programming without Syntax | Search guarantee | number | Easy |
-| C2 | Programming without Syntax | Stair routes | number | Easy |
-| C3 | Programming without Syntax | Shortest route | text | Intermediate |
-| C4 | Programming without Syntax | Repair the maximum | choice | Intermediate |
-| C5 | Programming without Syntax | Find the heavy token | number | Challenging |
-| P1 | Python Programming | Negative division | text | Easy |
-| P2 | Python Programming | String slice | text | Easy |
-| P3 | Python Programming | Unique pairs | choice | Intermediate |
-| P4 | Python Programming | Shared list | text | Intermediate |
-| P5 | Python Programming | Trace a function | number | Challenging |
+## Original mechanics reviewed and adapted
 
-## Interactive
+Compared with `main` at `5742ceb`, without merging it:
 
-| ID | Section | Problem | Format | Estimated difficulty |
-|---|---|---|---|---|
-| M1 | Mathematics | Balanced arrangement | sequence | Accessible |
-| M2 | Mathematics | Lattice triangle | points | Intermediate |
-| M3 | Mathematics | Curve construction | config | Intermediate |
-| M4 | Mathematics | Fraction construction | subset | Challenging |
-| M5 | Mathematics | Degree tree | edges | Challenging |
-| L1 | Logic & Patterns | Constrained order | sequence | Accessible |
-| L2 | Logic & Patterns | Switch network | sequence | Intermediate |
-| L3 | Logic & Patterns | Unknown machine | sequence | Intermediate |
-| L4 | Logic & Patterns | Latin square | config | Challenging |
-| L5 | Logic & Patterns | Logic circuit | circuit | Challenging |
-| C1 | Programming without Syntax | Robot program | sequence | Accessible |
-| C2 | Programming without Syntax | Sorting network | sequence | Intermediate |
-| C3 | Programming without Syntax | Black-box pipeline | sequence | Intermediate |
-| C4 | Programming without Syntax | List pipeline | sequence | Challenging |
-| C5 | Programming without Syntax | Binary state machine | config | Challenging |
-| P1 | Python Programming | Paint order | sequence | Accessible |
-| P2 | Python Programming | Repair unique | config | Intermediate |
-| P3 | Python Programming | Separate the lists | sequence | Intermediate |
-| P4 | Python Programming | Comprehension repair | config | Challenging |
-| P5 | Python Programming | Frequency debugger | config | Challenging |
+- Q4 `q4RenderGateList`: ordered gate connections prevent cycles. Adapted for three inputs and four optional gates, with a wire diagram and only participant-selected input output.
+- Q8 `drawLine8` and parameter controls: coordinate grid and adjustable line. Replaced exact target matching with two draggable handles and the specified noisy points; removed all pass flags and completion messages.
+- Q15 `swapQ15`: adjacent swap operation and bar heights. Adapted to an editable command sequence and animated playback; removed inversion counts and success feedback.
+- Q5 black-box probe/pipeline concept: persistent experimental observations; bounded this task to five pair experiments, separate from saved predictions.
+- Q20 transition selectors and path tracing: configurable finite-state machine. Adapted to counting ones modulo three; removed visible and hidden match tables and score feedback.
 
-## Interaction rationale
-
-Interactive mathematics builds arrangements, geometric objects, curves, fraction decompositions and graphs. Logic tasks expose evolving switch and machine states, allow constraint completion, and compose testable circuits. Algorithm tasks execute constructed routes, sorting networks, pipelines and transition tables across inputs. Python tasks reconstruct loop execution, repair short-circuit conditions and indentation, manipulate aliasing, and construct comprehensions and frequency counters. These use live representations and repeatable experiments rather than cosmetic alternatives to Classic questions.
-
-## Original Entry Test review
-
-Reviewed `main:script.js` (all 20 original renderers). Adapted coefficient plotting (Q3/Q8), circuit wiring (Q4), black-box pipelines (Q5), grid navigation (Q6), list pipelines (Q10), binary remainder machines (Q20), and Python paint ordering (Q1). Adaptation uses accessible native buttons/selects and SVG rather than copying the original immediate pass/fail feedback. No correct-answer counts or success feedback appear during construction.
-
-## Design references
-
-Original scenarios and values, informed by the reasoning styles and public task collections of [UKMT](https://ukmt.org.uk/intermediate-challenges/intermediate-mathematical-challenge), [Bebras](https://www.bebras.uk/) and [CSES introductory problems](https://cses.fi/problemset/). No published question has been copied.
+The original monolithic renderers contain correctness checks coupled to UI updates. They were not restored wholesale. The new shell keeps grading out of workspace rendering. Robot, shape, tree and real-Python workspaces are new implementations required by the supplied specifications.

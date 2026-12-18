@@ -1,30 +1,14 @@
-// Exercise the actual browser shell in a minimal DOM harness, without dependencies.
-const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const elements=new Map();const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',focus(){}});return elements.get(id);};
-let persisted;const context=vm.createContext({Assessment:require('../tasks.js'),document:{getElementById:el,querySelector:el,querySelectorAll:()=>[]},localStorage:{getItem:()=>persisted,setItem:(_,s)=>persisted=s}});
-vm.runInContext(fs.readFileSync('interactive-ui.js','utf8'),context);
-vm.runInContext(fs.readFileSync('script.js','utf8'),context);
-const run=s=>vm.runInContext(s,context);
-for(const mode of ['classic','interactive']){
-run(`switchMode('${mode}')`);
-for(let i=0;i<20;i++){run(`go(${i})`);const html=el('content').innerHTML;
-assert(html.includes(`${i+1} / 20`));
-assert(html.includes(run(`esc(questionPrompt(tasks[${i}]))`)));
-for(const task of context.Assessment.banks[mode])assert(!html.includes(`>${task.title}</h1>`));
-for(const section of context.Assessment.sections){assert(!html.includes(section));assert(!el('.sidebar').innerHTML.includes(section));}
-assert(!html.includes('Your answer'));
-assert(!html.includes('Answers are saved'));
-assert.equal(html.includes('id="reset"'),mode==='interactive');
-assert.equal(html.includes('id="undo"'),mode==='interactive');run(`setAnswer(tasks[${i}].answer)`);}
-run('current().results=true;render()');assert(el('content').innerHTML.includes('20 <small>/ 20'));for(const section of context.Assessment.sections)assert(!el('content').innerHTML.includes(section));
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process'),A=require('../tasks'),F=require('./fixtures.cjs'),H=require('../python-harness');
+function harness(saved,mode='classic'){
+ const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',focus(){}});return elements.get(id);};let stored=saved,checks=0;
+ const context=vm.createContext({Assessment:{...A,validate:(...args)=>{checks++;return A.validate(...args);}},PythonHarness:H,PythonRuntime:{execute:async job=>{const code='_payload='+JSON.stringify(JSON.stringify(job))+'\n'+H.harness.replace(/assessment_execute\(_payload\)\s*$/,'print(assessment_execute(_payload))');return JSON.parse(execFileSync('python3',['-c',code],{encoding:'utf8'}));}},URLSearchParams,location:{search:'?mode='+mode},document:{getElementById:el,querySelector:el,querySelectorAll:()=>[]},localStorage:{getItem:k=>{assert.equal(k,'ioai-qualification-v3');return stored;},setItem:(k,v)=>stored=v},setTimeout});
+ for(const name of ['interactive-ui.js','script.js'])vm.runInContext(fs.readFileSync(name,'utf8'),context);
+ return {context,run:s=>vm.runInContext(s,context),el,stored:()=>stored,checks:()=>checks};
 }
-run("switchMode('classic');go(0);setAnswer('1')");run("switchMode('interactive')");assert.equal(run('JSON.stringify(current().answers.M1)'),JSON.stringify(context.Assessment.banks.interactive[0].answer));assert.equal(run('current().current'),19);
-run("switchMode('classic')");assert.equal(run('current().answers.M1'),'1');assert.equal(run('current().current'),0);
-run('current().results=true;render()');assert(el('content').innerHTML.includes('19 <small>/ 20'));
-assert.deepEqual(JSON.parse(persisted).interactive.answers.M1,context.Assessment.banks.interactive[0].answer);
-run("go(0);setAnswer('<script>alert(1)</script>');render()");assert(!el('content').innerHTML.includes('<script>'));
-// Reload restores independent progress and responses.
-const reload=vm.createContext({Assessment:context.Assessment,document:{getElementById:el,querySelector:el,querySelectorAll:()=>[]},localStorage:{getItem:()=>persisted,setItem:(_,s)=>persisted=s}});
-vm.runInContext(fs.readFileSync('interactive-ui.js','utf8'),reload);
-vm.runInContext(fs.readFileSync('script.js','utf8').replaceAll('const ','var ').replaceAll('let ','var '),reload);
-console.log('PASS: all 40 task renders, both full-score submissions, independent answers/navigation, persistence, HTML escaping.');
+(async()=>{const h=harness();for(const mode of ['classic','interactive']){h.run(`switchMode('${mode}')`);for(let n=0;n<20;n++){h.run(`go(${n})`);const html=h.el('content').innerHTML;assert(html.includes(`${n+1} / 20`));assert(html.includes(A.banks[mode][n].section.replaceAll("&","&amp;")));assert(!/\b(?:easy|medium|hard)\b/i.test(html));assert(!/\b(?:SSE|threshold)\b/i.test(html));const t=A.banks[mode][n],a=mode==='classic'?(F.classic[t.id]??t.answer):F.interactive[t.id];h.context.fixture=a;h.run('setAnswer(fixture)');}assert.equal(h.checks(),mode==='classic'?0:18);await h.run('submitAssessment()');assert(h.el('content').innerHTML.includes('20 <small>/ 20'));}
+ h.run("switchMode('classic');go(0);setAnswer('154');switchMode('interactive');go(0)");h.el('reset').onclick();assert.equal(h.run('current().answers.M1'),null);assert.deepEqual(JSON.parse(h.stored()).classic.answers.M1,'154');h.el('undo').onclick();assert.deepEqual(JSON.parse(h.run('JSON.stringify(current().answers.M1)')),[2.5,11.5]);
+ h.run("go(9);current().experiments.L3=[[1,1,2],[2,2,5]];save()");h.el('reset').onclick();assert.equal(h.run('current().experiments.L3.length'),2);
+ const reload=harness(h.stored(),'interactive');assert.equal(reload.run('current().current'),9);assert.equal(reload.run('current().experiments.L3.length'),2);assert.equal(reload.run('stores.classic.answers.M1'),'154');
+ h.run("switchMode('classic');go(1);setAnswer('<script>alert(1)</script>');render()");assert(!h.el('content').innerHTML.includes('<script>'));h.run('globalThis.ASSESSMENT_CONFIG={showSubjects:false};render()');assert(!h.el('content').innerHTML.includes('Logic &amp; Patterns'));
+ console.log('PASS: all 40 renders; no grading during navigation; two 20/20 final submissions with real CPython; Undo/Reset, independent save/reload and preserved experiment budgets, escaping and configurable labels.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,9 +1,16 @@
-# Production assessment data requirements
+# Technical handover
 
-- Participant identifier and unique attempt identifier, linking every response to its participant and attempt.
-- Stable task identifier, task version, and assessment mode (Classic or Interactive).
-- Submitted answer in its original representation, normalized answer where applicable, submission status, awarded points, maximum points, total score, and section scores.
-- Time spent on each task, including revisits; distinguish active task time from elapsed attempt time.
-- Answer changes in sequence, including previous and new values; explicit skipped/unanswered status at submission.
-- Relevant interactive events: coefficient edits, number selection/removal, sequence or path steps, undo/reset, lamp selection and pair toggles. Associate each with its task, attempt, and relative event time.
-- Secure production-side answer validation using versioned reference answers and deterministic rules. Revalidate submitted responses and calculate authoritative scores independently of client-provided scores. Client-side answers and validators in this prototype are inspectable and editable and cannot be trusted for qualification decisions.
+Static assessment prototype on feature/ioai-qualification-prototype; main and deployment configuration are unchanged.
+
+- Content: independent classic-tasks.js and interactive-tasks.js, registered by tasks.js.
+- Workspaces: interactive-ui.js. All grading logic is separate from controls and simulation output.
+- Navigation, review, final grading and versioned independent storage: script.js.
+- Python harness, fixture inputs, worker and serialized timeout controller: python-harness.js, python-worker.js, python-runtime.js. Pinned CDN runtime; no packages or fake code execution.
+- Final submission stores per-task grades and section results only when the full assessment has completed. Runtime startup failure retains answers and offers retry. Syntax errors and execution timeouts earn zero after submission.
+- No backend, authentication, telemetry, Moodle connection, detection, thresholds, selection algorithm, dashboard or additional modes are included.
+
+Client-side answers and validators are visible through developer tools and storage can be edited. Restricted Python is defense in depth for the internal prototype, not a hostile-code or exam-security guarantee. Production needs a separate reviewed architecture; implementing it is outside this scope.
+
+LocalStorage is device/origin specific. Old v1/v2 keys are preserved. No migration maps old answers to redesigned tasks. Experiment limits apply within the saved attempt; clearing browser storage creates a new local attempt.
+
+The runtime depends on CDN availability and download performance. A future offline distribution could vendor the pinned runtime. Manual assistive-technology and real-device interaction checks, localization, and empirical difficulty calibration remain follow-up work.

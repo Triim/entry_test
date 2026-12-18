@@ -109,3 +109,48 @@ a.btn-primary { color: #fff; }
 }
 .robot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-bottom: 24px; }
 .robot-grid span { text-align: center; padding: 12px 4px; background: #eeefeb; border-radius: 8px; }
+textarea { font: inherit; line-height: 1.65; width: 100%; padding: 16px; border: 1px solid #aeb8b0; border-radius: 8px; background: #fff; tab-size: 4; }
+textarea:focus-visible { outline: 3px solid #506e63; outline-offset: 3px; }
+.diagram { width: 100%; max-width: 500px; display: block; overflow: visible; }
+.diagram text { font-size: 13px; }
+#fit-plot .diagram { max-width: 370px; }
+[data-handle], [data-object] { cursor: grab; touch-action: none; }
+.field input[type=range] { padding: 0; }
+.board { display: grid; gap: 3px; max-width: 480px; margin: 20px 0; }
+.robot-board { grid-template-columns: repeat(8,1fr); }
+.robot-board span { aspect-ratio: 1; background: #eceee8; text-align: center; display: grid; place-items: center; font-size: 24px; }
+.robot-board .wall { background: #646d67; }
+.coordinate-grid { display: grid; grid-template-columns: repeat(var(--columns),1fr); gap: 3px; max-width: 560px; }
+.coordinate-grid button { aspect-ratio: 1; min-width: 0; padding: 1px; border: 1px solid #b5bdb4; border-radius: 2px; background: #fcfcfa; font-size: 12px; min-height: 36px; }
+.coordinate-grid [aria-pressed=true] { background: #d3dfd5; }
+.shape-grid button { min-height: 42px; }
+.pattern { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; max-width: 450px; margin-bottom: 20px; }
+.pattern>div { border: 1px solid #aeb8b0; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; font-size: 26px; }
+.pattern button { background: transparent; border: 0; font: inherit; min-height: 44px; }
+.sequence { margin: 20px 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.sequence>span { border-bottom: 1px solid #aeb8b0; padding: 4px; }
+.sequence button { padding: 6px 12px; min-height: 44px; }
+.groups { display: flex; gap: 24px; flex-wrap: wrap; margin: 20px 0; }
+.groups>div { flex: 1; min-width: 140px; }
+.dot-card { display: inline-flex; flex-wrap: wrap; max-width: 110px; gap: 4px; padding: 10px; border: 1px solid #b5bdb4; margin: 4px; vertical-align: middle; }
+.dot-card i { color: var(--dot-color); font-style: normal; }
+.sort-cards,.weights { display: flex; flex-wrap: wrap; gap: 12px; }
+.sort-cards>div,.weights>div { min-width: 90px; flex: 1; }
+.drop-zone { min-height: 70px; border: 1px dashed #7e8d81; padding: 16px; }
+.ball-box { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; max-width: 420px; margin: 24px 0; }
+.ball,.empty-slot { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; border: 1px solid #aeb8b0; max-width: 88px; }
+.ball.red { background: #e6c6bf; }.ball.blue { background: #c7d7e5; }.ball.yellow { background: #ece1b4; }
+.lights { grid-template-columns: repeat(3,1fr); max-width: 270px; }
+.light { min-height: 70px; background: #d3d8d1; border: 1px solid #818e81; color: #293330; font-size: 24px; }
+.light.lit { background: #f5e9ae; }.light small { display: block; font-size: 14px; }
+.bars { display: flex; gap: 12px; align-items: flex-end; min-height: 180px; overflow-x: auto; padding: 12px 0; }
+.bar-cell { display: flex; flex-direction: column; align-items: center; min-width: 30px; gap: 4px; }
+.bar-cell>span { display: block; background: #96ac9e; min-width: 26px; }
+.bar-cell small { color: #58625c; }.bar-cell b { font-weight: 400; }
+.candidates { display: flex; flex-wrap: wrap; gap: 16px; }.candidate { padding: 12px; border: 2px solid transparent; }.candidate.chosen { border-color: #506e63; }
+.object-card { display: inline-block; border: 1px solid #818e81; margin: 6px; }
+table { border-collapse: collapse; margin: 24px 0; font-size: 16px; font-weight: 400; }th,td { border-bottom: 1px solid #cbd0ca; padding: 8px 14px; text-align: left; }th { font-weight: 600; }
+.table-scroll { overflow-x: auto; }.question-description table { font-size: 16px; }
+@media (max-width:480px) { .coordinate-grid button { font-size: 10px; min-height: 32px; }th,td { padding: 8px; }.token { min-width: 44px; padding: 8px 12px; }.diagram text { font-size: 12px; } }
+
+.dot-card { display: inline-grid; grid-template-columns: repeat(var(--dot-columns, 2), 1fr); }

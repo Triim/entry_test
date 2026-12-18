@@ -1,36 +1,308 @@
-/* Classic bank: traditional reasoning and Python questions. */
+/* Independent Classic bank, from CLASSIC_ASSESSMENT_SPEC.md. */
 (function(root){
-const sections=['Mathematics','Logic & Patterns','Programming without Syntax','Python Programming'];
-const rows=[
-["M1", "Last digit", "Modular cycles", "number", "What is the last digit of 7 raised to the power 2026?", 9, "Powers of 7 end in 7, 9, 3, 1. Since 2026 leaves remainder 2 on division by 4, the last digit is 9."],
-["M2", "Largest rectangle", "Integer optimization", "number", "A rectangle has positive integer side lengths and perimeter 30. What is its largest possible area?", 56, "The sides sum to 15. Moving them closer together increases their product; 7 × 8 = 56 is largest."],
-["M3", "Palindromes", "Divisibility and counting", "number", "How many three-digit palindromes are divisible by 9? A palindrome reads the same forwards and backwards.", 10, "Write the number as aba. Then 2a+b is 9 or 18 or 27. For a=1,…,9 the possible b values give 10 numbers (including both 909 and 999)."],
-['M4','Two draws','Elementary probability','choice','A bag has 3 red and 2 blue counters. Draw two without replacement. What is the probability they have the same colour?','2/5','There are C(5,2)=10 pairs; C(3,2)+C(2,2)=4 have matching colours.',['1/5','2/5','1/2','3/5']],
-['M5','Non-neighbouring choices','Combinatorial counting','number','Five seats in a row are numbered 1 to 5. How many ways can you choose a nonempty set of seats with no two chosen seats next to each other?',12,'By set size: 5 singletons, 6 pairs, and {1,3,5}; total 12.'],
-["L1", "Locked code", "Constraint counting", "number", "A code uses each of the digits 1, 2, 3 exactly once. Its first digit is not 1, its second is not 2, and its third is not 3. How many codes are possible?", 2, "Only 231 and 312 avoid all three forbidden positions."],
-['L2','Who is telling the truth?','Deduction','choice','Exactly one of Ada, Ben and Cy took a key. Ada says “Ben took it.” Ben says “I did not take it.” Cy says “Ada did not take it.” Exactly one statement is true. Who took the key?','Ada','If Ada took it: false, true, false. Ben gives two truths; Cy also gives two.',['Ada','Ben','Cy']],
-["L3", "Instant codes", "Prefix reasoning", "multi", "A receiver must recognise each letter as soon as its last bit arrives, without looking ahead. Select every codebook in which no letter code is the beginning of another letter code.", ["A", "C"], "A and C are prefix-free. In B, 0 begins 01; in D, 10 begins 101.", ["A", "B", "C", "D"], "A: 0, 10, 11\nB: 0, 01, 11\nC: 00, 01, 10, 11\nD: 00, 10, 101"],
-["L4", "Disprove a claim", "Counterexamples", "multi", "Select every value of n below that disproves: “For every positive integer n, n² + n + 1 is prime.”", ["4", "7"], "At n=4 the value is 21=3×7; at n=7 it is 57=3×19. The other offered values give primes.", ["2", "3", "4", "5", "7", "8"]],
-["L5", "Counter replacement", "Invariants", "choice", "A bag holds 7 white and 5 black counters. Repeatedly remove any two counters. If they have the same colour, insert a white counter; otherwise insert a black counter. What colour must the last counter be?", "Black", "The parity of the number of black counters never changes. It starts odd, so the final counter is black.", ["White", "Black", "Either colour"]],
-["C1", "Search guarantee", "Binary search", "number", "A secret integer is between 1 and 100 inclusive. Each guess is answered “too small”, “too large” or “equal”. What is the smallest number of guesses that guarantees receiving the answer “equal”?", 7, "With k guesses, at most 2^k−1 possibilities can be distinguished (including the successful guesses). Six cover 63, seven cover 127."],
-["C2", "Stair routes", "Dynamic counting", "number", "A robot climbs a staircase of 7 steps. Each move climbs either 1 or 2 steps. How many different move sequences reach the top exactly?", 21, "The counts satisfy f(n)=f(n−1)+f(n−2), with f(0)=f(1)=1: 1,1,2,3,5,8,13,21."],
-['C3','Shortest route','Graph optimization','text','Undirected roads have costs: A–B:2, A–C:5, B–C:1, B–D:6, C–D:2. Find a minimum-cost route from A to D. Enter its vertex letters in order.','ABCD','ABCD costs 2+1+2=5; ACD costs 7; ABD costs 8.'],
-["C4", "Repair the maximum", "Algorithm correctness", "choice", "This algorithm should return the largest entry in any nonempty list of integers, including negative integers. Replace only the first line.", "best = first entry", "Starting at zero fails for all-negative lists. Start with an actual entry; the comparisons then preserve the largest value seen.", ["best = first entry", "best = 0", "best = length of list", "best = −1"], "best = ___\nfor each entry x in the list:\n    if x > best: best = x\nreturn best"],
-['C5','Find the heavy token','Worst-case information reasoning','number','One of 9 tokens is heavier than the other 8, which all weigh the same. A balance scale compares two groups and reports left heavy, right heavy or equal. What is the minimum number of weighings that guarantees finding the heavy token?',2,'Compare groups of 3, then compare 1 against 1 within the identified group of 3. One weighing has only 3 outcomes, so cannot distinguish 9 tokens.'],
-["P1", "Negative division", "Python arithmetic", "text", "What does this Python 3 code print? Enter the two integers separated by a comma.", "-3,2", "Floor division rounds down: −13 = (−3)×5+2, so the output is −3 and 2.", null, "print(-13 // 5, -13 % 5)"],
-['P2','String slice','Python slicing','text','What does this Python 3 code print? Enter the characters only.','bdf','Indices 1,3,5 select b,d,f.',null,'s = "abcdefg"\nprint(s[1:6:2])'],
-["P3", "Unique pairs", "Python loop bounds", "choice", "Choose the replacement so that every pair of different indices is printed exactly once, with the smaller index first, for any positive n.", "range(i + 1, n)", "For each i, j must run from i+1 through n−1. This avoids self-pairs and reversed duplicates.", ["range(n)", "range(i, n)", "range(i + 1, n)", "range(i + 1, n + 1)"], "for i in range(n):\n    for j in ___:\n        print(i, j)"],
-['P4','Shared list','Python aliasing','text','What does this Python 3 code print? Enter the list.','[1,2,3]','b and a refer to the same list; append changes that list.',null,'a = [1, 2]\nb = a\nb.append(3)\nprint(a)'],
-['P5','Trace a function','Python nested loops','number','What does this Python 3 code print?',6,'For i = 0,1,2,3,4 the contributions are 0,1,1,2,2; total 6.',null,'def count(n):\n    result = 0\n    for i in range(n):\n        for j in range(i):\n            if (i + j) % 2 == 1:\n                result += 1\n    return result\n\nprint(count(5))']
+const tasks=[
+  {
+    "id": "M1",
+    "title": "Growing storage",
+    "prompt": "A computer records how much storage a collection of images uses. The storage increases by the same amount for every new image. How much storage will 75 images use (in MB)?\n\n| Images | MB |\n|---:|---:|\n|10|24|\n|20|44|\n|30|64|\n|40|84|",
+    "code": null,
+    "section": "Mathematics",
+    "difficulty": "easy",
+    "solution": "Storage = 2n + 4, so 154 MB.",
+    "answer": 154,
+    "format": "number"
+  },
+  {
+    "id": "L1",
+    "title": "Symbol machine",
+    "prompt": "A machine changes sequences of symbols: ABC → BCA; XYZW → YZWX; 12345 → 23451. What is the output for PQRSTU?",
+    "code": null,
+    "section": "Logic & Patterns",
+    "difficulty": "easy",
+    "solution": "Move the first symbol to the end: QRSTUP.",
+    "answer": "QRSTUP",
+    "format": "text"
+  },
+  {
+    "id": "A1",
+    "title": "Keep the largest",
+    "prompt": "A machine processes numbers from left to right. It starts with a stored value of 0. If the next number is greater than the stored value, replace the stored value with that number; otherwise do nothing. Input: 3, 8, 2, 11, 6, 9. How many times does the stored value change?",
+    "code": null,
+    "section": "Programming without Syntax",
+    "difficulty": "easy",
+    "solution": "The stored value changes to 3, 8, then 11: three changes.",
+    "answer": 3,
+    "format": "number"
+  },
+  {
+    "id": "P1",
+    "title": "Processing a measurement",
+    "prompt": "What does this program print?",
+    "code": "x = 7\ny = 4\nif x > y:\n    x = x - y\nprint(x + y)",
+    "section": "Python Programming",
+    "difficulty": "easy",
+    "solution": "x becomes 3; x + y is 7.",
+    "answer": 7,
+    "format": "number"
+  },
+  {
+    "id": "M2",
+    "title": "Choosing a location",
+    "prompt": "Four locations are being considered for a delivery station. The table shows distances to three customers. Choose the location where the distance to the farthest customer is as small as possible.\n\n| Location | Customer 1 | Customer 2 | Customer 3 |\n|---|---:|---:|---:|\n| A | 2 | 4 | 9 |\n| B | 5 | 5 | 6 |\n| C | 3 | 7 | 4 |\n| D | 7 | 2 | 5 |",
+    "code": null,
+    "section": "Mathematics",
+    "difficulty": "easy",
+    "solution": "The farthest distances are 9, 6, 7, 7. Choose B.",
+    "answer": "B",
+    "format": "choice",
+    "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "id": "L2",
+    "title": "Two groups",
+    "prompt": "Objects are divided into two groups according to the same rule. Group A: (2,5), (4,1), (3,4), (6,3). Group B: (3,3), (2,2), (4,6), (5,1). Select all new objects that belong to Group A: (7,2), (3,5), (8,3), (4,4), (1,6).",
+    "code": null,
+    "section": "Logic & Patterns",
+    "difficulty": "easy",
+    "solution": "The sums are odd: (7,2), (8,3), (1,6).",
+    "answer": [
+      "(7,2)",
+      "(8,3)",
+      "(1,6)"
+    ],
+    "format": "multi",
+    "options": [
+      "(7,2)",
+      "(3,5)",
+      "(8,3)",
+      "(4,4)",
+      "(1,6)"
+    ]
+  },
+  {
+    "id": "A2",
+    "title": "Image instructions",
+    "prompt": "REVERSE reverses a row; REMOVE FIRST removes its first symbol; DUPLICATE appends a copy of the entire row. Starting with ABC, which sequence produces BABA?",
+    "code": null,
+    "section": "Programming without Syntax",
+    "difficulty": "easy",
+    "solution": "CBA → BA → BABA.",
+    "answer": "REVERSE → REMOVE FIRST → DUPLICATE",
+    "format": "choice",
+    "options": [
+      "REVERSE → REMOVE FIRST → DUPLICATE",
+      "REMOVE FIRST → REVERSE → DUPLICATE",
+      "DUPLICATE → REVERSE → REMOVE FIRST",
+      "REVERSE → DUPLICATE → REMOVE FIRST"
+    ]
+  },
+  {
+    "id": "P2",
+    "title": "Count the values",
+    "prompt": "What does this program print?",
+    "code": "values = [3, 8, 5, 12, 7]\ncount = 0\nfor x in values:\n    if x > 5:\n        count = count + 1\nprint(count)",
+    "section": "Python Programming",
+    "difficulty": "easy",
+    "solution": "8, 12 and 7 exceed 5: 3.",
+    "answer": 3,
+    "format": "number"
+  },
+  {
+    "id": "M3",
+    "title": "Robot codes",
+    "prompt": "A robot uses codes of four digits (0, 1 or 2). A code may start with zero. A valid code contains exactly two zeros, at least one 2, and no adjacent zeros. How many valid codes exist?",
+    "code": null,
+    "section": "Mathematics",
+    "difficulty": "medium",
+    "solution": "There are three nonadjacent pairs of zero positions and three fillings (12,21,22): 9.",
+    "answer": 9,
+    "format": "number"
+  },
+  {
+    "id": "L3",
+    "title": "Hidden operation",
+    "prompt": "A machine takes two positive integers. Observations: (2,3) → 8; (3,2) → 9; (4,1) → 8; (2,5) → 12; (5,3) → 20. Which rule matches every observation?",
+    "code": null,
+    "section": "Logic & Patterns",
+    "difficulty": "medium",
+    "solution": "Multiply the inputs, then add the first.",
+    "answer": "Multiply the two numbers and add the first.",
+    "format": "choice",
+    "options": [
+      "Multiply the two numbers and add the first.",
+      "Multiply the two numbers and add the second.",
+      "Add the numbers and multiply the result by the first.",
+      "Double the sum of the numbers."
+    ]
+  },
+  {
+    "id": "A3",
+    "title": "Broken counter",
+    "prompt": "A machine should count numbers greater than 10. It starts with counter = 0. For each number greater than 10 it sets counter = 1. After processing the entire list it returns counter. Which change fixes the algorithm? Also choose a list for which the original algorithm returns the wrong count.",
+    "code": null,
+    "section": "Programming without Syntax",
+    "difficulty": "medium",
+    "solution": "Increment counter; [12,15,2] should return 2 but returns 1.",
+    "answer": [
+      1,
+      2
+    ],
+    "format": "counter",
+    "options": [
+      "Start counter at 1.",
+      "Increase counter by 1 instead of setting it to 1.",
+      "Return counter after every number.",
+      "Count numbers greater than or equal to 10 instead."
+    ]
+  },
+  {
+    "id": "P3",
+    "title": "Average of selected values",
+    "prompt": "Complete the two missing expressions so that the program prints the average of all positive numbers. The list always contains at least one positive number.",
+    "code": "values = [-2, 4, 0, 8, -3, 6]\ntotal = 0\ncount = 0\nfor x in values:\n    if x > 0:\n        total = total + x\n        count = ___\nprint(___)",
+    "section": "Python Programming",
+    "difficulty": "medium",
+    "solution": "Increase count by one each time; divide total by count.",
+    "answer": null,
+    "format": "average",
+    "starter": [
+      "",
+      ""
+    ]
+  },
+  {
+    "id": "M4",
+    "title": "The sensor",
+    "prompt": "A sensor checks 100 packages: 20 damaged and 80 undamaged. It raises an alarm for 15 damaged and 10 undamaged packages. You randomly select one package that raised an alarm. What is the probability it is actually damaged?",
+    "code": null,
+    "section": "Mathematics",
+    "difficulty": "medium",
+    "solution": "15 of the 25 alarmed packages are damaged: 60%.",
+    "answer": "60%",
+    "format": "choice",
+    "options": [
+      "15%",
+      "25%",
+      "60%",
+      "75%"
+    ]
+  },
+  {
+    "id": "L4",
+    "title": "One more experiment",
+    "prompt": "A machine returns YES or NO. Its rule is exactly one of: A divisible by 2; B divisible by 3; C greater than 10; D divisible by 6. It returns YES for 12 and NO for 5. Which pair of additional inputs always identifies its rule?",
+    "code": null,
+    "section": "Logic & Patterns",
+    "difficulty": "medium",
+    "solution": "14 and 15 produce signatures YN, NY, YY, NN for A,B,C,D.",
+    "answer": "(14,15)",
+    "format": "choice",
+    "options": [
+      "(14,15)",
+      "(4,8)",
+      "(6,9)",
+      "(12,18)"
+    ]
+  },
+  {
+    "id": "A4",
+    "title": "Find the matching pair",
+    "prompt": "Determine whether a list contains two equal numbers. Which algorithms always work, regardless of order? Select all that apply. Lists can be empty or contain one number; in those cases there is no matching pair.",
+    "code": null,
+    "section": "Programming without Syntax",
+    "difficulty": "medium",
+    "solution": "Sorting then comparing neighbours and comparing every later pair both work for all lists.",
+    "answer": [
+      "Sort the list, then compare neighbouring numbers.",
+      "Compare every number with all numbers after it."
+    ],
+    "format": "multi",
+    "options": [
+      "Compare each number only with its immediate neighbour.",
+      "Sort the list, then compare neighbouring numbers.",
+      "Compare every number with all numbers after it.",
+      "Compare the first number with every other number."
+    ]
+  },
+  {
+    "id": "P4",
+    "title": "Longest streak",
+    "prompt": "This function should return the length of the longest consecutive run of ones. Which replacement for `best = current` fixes it? Also enter the original function’s output for [1,1,0,1].",
+    "code": "def longest_streak(values):\n    current = 0\n    best = 0\n    for x in values:\n        if x == 1:\n            current = current + 1\n        else:\n            current = 0\n        best = current\n    return best",
+    "section": "Python Programming",
+    "difficulty": "medium",
+    "solution": "Keep the largest current value seen. The original returns 1 on [1,1,0,1].",
+    "answer": [
+      1,
+      1
+    ],
+    "format": "streak",
+    "options": [
+      "best = best + current",
+      "if current > best: best = current",
+      "if current < best: best = current",
+      "best = best + 1"
+    ]
+  },
+  {
+    "id": "M5",
+    "title": "Limited resources",
+    "prompt": "You have 10 units of time and 10 units of memory. Each job consumes the resources shown and earns points. You may repeat any job. What is the maximum total points?\n\n| Job | Time | Memory | Points |\n|---|---:|---:|---:|\n| A | 2 | 3 | 5 |\n| B | 3 | 2 | 6 |\n| C | 4 | 4 | 9 |",
+    "code": null,
+    "section": "Mathematics",
+    "difficulty": "hard",
+    "solution": "Two A and two B use 10 of each resource and earn 22 points.",
+    "answer": 22,
+    "format": "number"
+  },
+  {
+    "id": "L5",
+    "title": "Unknown devices",
+    "prompt": "Four devices A, B, C, D each perform a different operation: add 1, multiply by 2, subtract 1, multiply by 3. Start with 2, use A then B → 9. Start with 3, use B then C → 8. Start with 4, use D then A → 9. Starting with 5, use C then A then D. What is the result?",
+    "code": null,
+    "section": "Logic & Patterns",
+    "difficulty": "hard",
+    "solution": "A adds 1; B multiplies by 3; C subtracts 1; D doubles. 5 → 4 → 5 → 10.",
+    "answer": 10,
+    "format": "number"
+  },
+  {
+    "id": "A5",
+    "title": "Secret number",
+    "prompt": "A machine contains a secret integer from 1 to 100 inclusive. You may ask questions of the form “Is the secret number greater than X?” It always answers truthfully. What is the smallest number of questions that guarantees identification, even in the worst case?",
+    "code": null,
+    "section": "Programming without Syntax",
+    "difficulty": "hard",
+    "solution": "Six yes/no answers distinguish at most 64 values; seven suffice for 100.",
+    "answer": 7,
+    "format": "number"
+  },
+  {
+    "id": "P5",
+    "title": "Moving measurements",
+    "prompt": "Write a function returning how many times a value is greater than the value immediately before it. Example: count_increases([3,5,2,4,4,7]) returns 3.",
+    "code": "def count_increases(values):\n    # Your code here",
+    "section": "Python Programming",
+    "difficulty": "hard",
+    "solution": "Compare each value with its predecessor, starting at index 1.",
+    "answer": null,
+    "format": "python",
+    "starter": "def count_increases(values):\n    # Your code here"
+  }
 ];
-const tasks=rows.map((r,i)=>({id:r[0],title:r[1],skill:r[2],format:r[3],prompt:r[4],answer:r[5],solution:r[6],options:r[7],code:r[8],section:sections[Math.floor(i/5)],difficulty:['Easy','Easy','Intermediate','Intermediate','Challenging'][i%5]}));
-const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,'');
+const sections=['Mathematics','Logic & Patterns','Programming without Syntax','Python Programming'];
 function validate(t,a){
-if(a===undefined||a===null||a==='' )return false;
-if(t.id==='P1'){const v=String(a).split(',').map(x=>x.trim());const expected=t.answer.split(',').map(Number);return v.length===2&&v.every((x,i)=>x!==''&&Number.isFinite(Number(x))&&Number(x)===expected[i]);}
-if(t.format==='multi')return Array.isArray(a)&&a.length===new Set(a).size&&a.length===t.answer.length&&a.every(x=>t.answer.includes(x));
-if(t.format==='number')return typeof a!=='boolean'&&String(a).trim()!==''&&Number.isFinite(Number(a))&&Number(a)===t.answer;
-return norm(a)===norm(t.answer);
+ if(a==null||a===''||String(a).trim()==='')return false;
+ if(['python','average'].includes(t.format))return false; // async behavioural grading at final submission only
+ if(t.format==='multi')return Array.isArray(a)&&a.length===t.answer.length&&new Set(a).size===a.length&&a.every(x=>t.answer.includes(x));
+ if(['counter','streak'].includes(t.format))return Array.isArray(a)&&a.length===2&&a.every((x,i)=>x!==''&&x!=null&&Number(x)===t.answer[i]);
+ if(t.format==='number')return ['string','number'].includes(typeof a)&&Number.isFinite(Number(a))&&Number(a)===t.answer;
+ return String(a).trim()===t.answer;
 }
-const api={tasks,sections,validate,norm};if(typeof module!=='undefined')module.exports=api;else root.ClassicAssessment=api;
+const api={tasks,sections,validate};if(typeof module!=='undefined')module.exports=api;else root.ClassicAssessment=api;
 })(globalThis);
