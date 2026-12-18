@@ -2,7 +2,7 @@
    coefficient, path and operation-sequence mechanics. */
 const {tasks,sections,validate}=Assessment;
 const fresh=()=>({current:0,answers:{},history:{},results:false});
-let mode='classic', stores={classic:fresh(),interactive:fresh()};
+let mode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('mode')==='interactive'?'interactive':'classic', stores={classic:fresh(),interactive:fresh()};
 try {const saved=JSON.parse(localStorage.getItem('ioai-prototype-v1'));if(saved?.classic&&saved?.interactive)stores=saved;}catch{}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const current=()=>stores[mode];
@@ -35,7 +35,7 @@ if(t.id==='L5')return t.prompt.replace('Enter yes or no.','Select two lamps and 
 if(t.format==='multi')return t.prompt+' Choose a number to select it; choose it again to remove it.';
 return t.prompt;
 }
-function render(){const active=document.activeElement;const focusSelector=active?.id?'#'+active.id:active?.dataset?.pick?'[data-pick="'+active.dataset.pick+'"]':active?.dataset?.token?'[data-token="'+active.dataset.token+'"]':active?.dataset?.mode?'[data-mode="'+active.dataset.mode+'"]':null;const s=current(),t=tasks[s.current];document.getElementById('app-header').innerHTML=`<strong>IOAI Spain</strong><div class="mode-switch" role="group" aria-label="Assessment mode">${['classic','interactive'].map(m=>`<button data-mode="${m}" aria-pressed="${mode===m}">${m==='classic'?'Classic':'Interactive'}</button>`).join('')}</div>`;
+function render(){const active=document.activeElement;const focusSelector=active?.id?'#'+active.id:active?.dataset?.pick?'[data-pick="'+active.dataset.pick+'"]':active?.dataset?.token?'[data-token="'+active.dataset.token+'"]':active?.dataset?.mode?'[data-mode="'+active.dataset.mode+'"]':null;const s=current(),t=tasks[s.current];document.getElementById('app-header').innerHTML=`<a href="index.html">Home</a><div class="mode-switch" role="group" aria-label="Assessment mode">${['classic','interactive'].map(m=>`<button data-mode="${m}" aria-pressed="${mode===m}">${m==='classic'?'Classic':'Interactive'}</button>`).join('')}</div>`;
 document.querySelector('.sidebar').innerHTML=`<div class="question-grid">${tasks.map((q,i)=>`<button class="question-btn ${!s.results&&s.current===i?'active':''} ${answered(s.answers[q.id])?'completed':''}" data-go="${i}" aria-label="Question ${i+1}, ${answered(s.answers[q.id])?'answered':'unanswered'}" ${!s.results&&s.current===i?'aria-current="step"':''}>${i+1}</button>`).join('')}</div><button class="finish-btn" id="finish">View results</button>`;
 const content=document.getElementById('content');
 if(s.results){const score=tasks.filter(q=>validate(q,s.answers[q.id])).length;content.innerHTML=`<h1 tabindex="-1">${mode==='classic'?'Classic':'Interactive'} results</h1><p class="score">${score} <small>/ 20</small></p><p>Unanswered questions receive 0 points.</p>${tasks.map((q,i)=>`<article class="result"><h2>${i+1} / 20 · ${validate(q,s.answers[q.id])?'Correct':!answered(s.answers[q.id])?'Unanswered':'Incorrect'}</h2><p>${esc(q.prompt)}</p>${q.code?`<pre class="code-block"><code>${esc(q.code)}</code></pre>`:''}<p>Your answer: ${esc(Array.isArray(s.answers[q.id])?s.answers[q.id].join(', '):s.answers[q.id]??'—')}</p><p>${esc(q.solution)}</p>${button('Return to question',`data-go="${i}"`)}</article>`).join('')}`;

@@ -62,3 +62,25 @@ fieldset { padding: 0; border: 0; margin: 0; }
   .mode-switch { width: 100%; }
   .mode-switch button { flex: 1; }
 }
+
+/* Supporting pages share the assessment typography and neutral palette. */
+a { color: #405d52; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid #506e63; outline-offset: 4px; }
+a.btn { text-decoration: none; }
+a.btn-primary { color: #fff; }
+.page { max-width: 824px; margin: 24px auto 64px; padding: 0 32px; }
+.page h2 { margin-top: 32px; margin-bottom: 16px; }
+.page ul { padding-left: 24px; margin: 0 0 24px; }
+.page li { margin-bottom: 8px; }
+.home-links { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; font-size: 18px; }
+.page-context { color: #58625c; margin-bottom: 12px; }
+.instructions p, .instructions ul { margin-bottom: 20px; }
+.selection-flow { margin: 40px 0 0; text-align: center; font-size: 18px; }
+.selection-flow > div { margin: 12px 0; }
+.flow-branches { display: flex; justify-content: center; gap: 48px; }
+.flow-branches span { display: block; margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .page { padding: 0 20px; }
+  .flow-branches { gap: 24px; }
+}

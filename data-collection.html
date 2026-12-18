@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Collection Requirements — IOAI Spain</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header id="app-header"><strong>IOAI Spain</strong><a href="index.html">Home</a></header>
+    <main class="page ">
+<h1>Data Collection Requirements</h1>
+<h2>Purpose</h2>
+<p>Collect enough information to understand how participants solve problems and estimate whether external assistance, including AI tools, may have been used.</p>
+<h2>Assessment data</h2>
+<p>For every assessment attempt, collect:</p>
+<ul><li>Participant ID.</li><li>Attempt ID.</li><li>Assessment version and mode.</li><li>Assessment start and submission timestamps.</li><li>Total score and section scores.</li><li>Submitted answer and correctness for every task.</li><li>Unanswered and skipped tasks.</li></ul>
+<h2>Task navigation and timing</h2>
+<p>Collect:</p>
+<ul><li>The exact order in which tasks were opened.</li><li>Timestamps for every task entry and exit.</li><li>Number of visits to each task.</li><li>Time spent on each individual visit.</li><li>Cumulative time spent on each task.</li><li>Time between opening a task and the first meaningful interaction.</li><li>Time between the final interaction and leaving or submitting the task.</li><li>Page visibility and window focus changes.</li><li>Time spent away from the assessment page.</li></ul>
+<p>Distinguish elapsed time from time when the assessment page was visible. Do not assume that a visible page means the participant was actively working.</p>
+<h2>Answer history</h2>
+<p>Collect:</p>
+<ul><li>Initial answer.</li><li>Intermediate answer states.</li><li>Final answer.</li><li>Timestamps of meaningful answer changes.</li><li>Answer deletions and replacements.</li><li>Submission history, where applicable.</li><li>Paste events within answer fields.</li><li>Number of characters inserted through each paste event.</li><li>Whether a substantial part of an answer appeared in a single insertion.</li></ul>
+<p>The collected data should make it possible to distinguish gradual answer construction from the insertion of an already prepared solution.</p>
+<p>Do not collect clipboard contents outside the assessment or record unrelated keyboard activity.</p>
+<h2>Interactive task events</h2>
+<p>For interactive tasks, collect:</p>
+<ul><li>Ordered sequence of meaningful actions.</li><li>Timestamp of every action.</li><li>Time intervals between consecutive actions.</li><li>Relevant objects or controls involved.</li><li>Changes to the solution state.</li><li>Undo and reset actions.</li><li>Invalid actions, where detectable.</li><li>Intermediate solutions.</li><li>Experiments and their results, where the task supports experimentation.</li><li>Final solution state.</li></ul>
+<p>The event history should allow the technical team to reconstruct the participant&#x27;s solution process.</p>
+<p>Collect meaningful task interactions rather than raw mouse movements or unnecessary low-level browser events.</p>
+<h2>Internal AI Assistance Indicator</h2>
+<p>The technical team should derive a separate internal indicator estimating possible AI or external assistance during the assessment.</p>
+<p>Potential signals include:</p>
+<ul><li>Large answer insertions or paste events.</li><li>Switching away from the assessment shortly before entering a complete answer.</li><li>Unusually fast solutions to challenging problems.</li><li>Long pauses followed by rapid sequences of correct actions.</li><li>Limited intermediate changes in complex solutions.</li><li>Unusually regular interaction intervals.</li><li>Inconsistencies in performance across tasks of different difficulty.</li></ul>
+<p>Evaluate combinations of signals rather than treating individual events as evidence of AI use.</p>
+<p>The indicator should use a provisional 0–100 scale. It must not be presented as a calibrated probability until supported by appropriate validation data.</p>
+<p>Requirements:</p>
+<ul><li>Keep the indicator separate from the academic score.</li><li>Do not display the indicator to participants.</li><li>Do not interrupt the assessment based on observed behaviour.</li><li>Do not block pasting or switching tabs.</li><li>Do not automatically reduce scores or disqualify participants.</li><li>Preserve the underlying observations so that the indicator can be interpreted and reviewed.</li></ul>
+<p>The technical team is responsible for defining, implementing, and validating the calculation method.</p>
+<p>Provide an appropriate privacy notice for the collection and analysis of assessment interaction data. Data collection must be limited to the assessment environment, with appropriate access controls and retention policies, particularly because participants may be minors.</p>
+<h2>Scope</h2>
+<p>This document describes what information must be collected, not the technical architecture for collecting it. Telemetry, event tracking, analytics infrastructure, databases, dashboards, and the AI assistance indicator are not implemented in this prototype.</p>
+    </main>
+</body>
+</html>
