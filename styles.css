@@ -84,3 +84,28 @@ a.btn-primary { color: #fff; }
   .page { padding: 0 20px; }
   .flow-branches { gap: 24px; }
 }
+.point-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 500px; }
+.paint-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 420px; }
+.arrangement { display: grid; grid-template-columns: repeat(3, 64px); gap: 12px; margin: 24px 0; }
+.arrangement span, .given { text-align: center; padding: 12px; background: #eeefeb; border-radius: 8px; }
+.latin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 560px; align-items: end; }
+.latin-grid .field { margin: 0; }
+.given { align-self: stretch; display: flex; justify-content: center; align-items: center; }
+.config-fields { display: flex; flex-wrap: wrap; gap: 16px; }
+.config-fields .field { min-width: 100px; }
+.gate-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #dce0d9; }
+.gate-row .field { flex: 1; min-width: 140px; }
+.graph, .curve { width: 100%; max-width: 400px; display: block; overflow: hidden; }
+.graph line, .curve line { stroke: #aeb8b0; stroke-width: 2; }
+.graph circle, .curve circle { fill: #fcfcfa; stroke: #506e63; stroke-width: 2; }
+.curve path { stroke: #506e63; stroke-width: 2; fill: none; }
+.graph text, .curve text { fill: #293330; font: 16px Arial, sans-serif; }
+#simulation { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin: 20px 0; }
+#sample { font: inherit; max-width: 100%; padding: 8px; }
+@media (max-width: 480px) {
+  .point-grid .token { min-width: 0; padding: 6px 0; }
+  .latin-grid { gap: 8px; }
+  .latin-grid .given { min-height: 48px; }
+}
+.robot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-bottom: 24px; }
+.robot-grid span { text-align: center; padding: 12px 4px; background: #eeefeb; border-radius: 8px; }

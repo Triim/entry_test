@@ -1,163 +1,175 @@
-# Reference solutions and validation
+# Reference solutions for the independent banks
 
-The same reference reasoning applies in both modes. Each task is worth one point with no partial credit. Blank responses receive zero. Validators are defined in `tasks.js` and tested independently in `tests/assessment.test.cjs`.
+Solutions are also shown after submission. Construction grading checks requirements, not equality with these witnesses.
 
-## M1 — Recipe scaling
+## classic
 
-Reference answer: **750**.
+### M1: Last digit
 
-Scale by 10/4: 300 × 2.5 = 750.
+Powers of 7 end in 7, 9, 3, 1. Since 2026 leaves remainder 2 on division by 4, the last digit is 9.
 
-Validation: Finite numeric equality, accepting equivalent decimal notation.
+### M2: Largest rectangle
 
-## M2 — Number filters
+The sides sum to 15. Moving them closer together increases their product; 7 × 8 = 56 is largest.
 
-Reference answer: **12, 18, 51**.
+### M3: Palindromes
 
-Digit sums are 3, 9 and 6; 7, 23 and 49 fail.
+Write the number as aba. Then 2a+b is 9 or 18 or 27. For a=1,…,9 the possible b values give 10 numbers (including both 909 and 999).
 
-Validation: Exact set equality; order is ignored and duplicates or extra choices are rejected.
-
-## M3 — A straight line
-
-Reference answer: **2,3**.
-
-Subtract the equations: 2a = 4, so a = 2 and b = 3.
-
-Validation: Exactly two comma-separated finite numbers, numerically matching the reference pair. Decimal representations are accepted.
-
-## M4 — Two draws
-
-Reference answer: **2/5**.
+### M4: Two draws
 
 There are C(5,2)=10 pairs; C(3,2)+C(2,2)=4 have matching colours.
 
-Validation: Case-insensitive, whitespace-normalized matching. 
-
-## M5 — Non-neighbouring choices
-
-Reference answer: **12**.
+### M5: Non-neighbouring choices
 
 By set size: 5 singletons, 6 pairs, and {1,3,5}; total 12.
 
-Validation: Finite numeric equality, accepting equivalent decimal notation.
+### L1: Locked code
 
-## L1 — A specified rule
+Only 231 and 312 avoid all three forbidden positions.
 
-Reference answer: **23**.
-
-2 → 5 → 11 → 23.
-
-Validation: Finite numeric equality, accepting equivalent decimal notation.
-
-## L2 — Who is telling the truth?
-
-Reference answer: **Ada**.
+### L2: Who is telling the truth?
 
 If Ada took it: false, true, false. Ben gives two truths; Cy also gives two.
 
-Validation: Case-insensitive, whitespace-normalized matching. 
+### L3: Instant codes
 
-## L3 — Schedule constraints
+A and C are prefix-free. In B, 0 begins 01; in D, 10 begins 101.
 
-Reference answer: **ACDB**.
+### L4: Disprove a claim
 
-The DB block cannot precede AC (C would be last) or split A and C; ACDB works.
+At n=4 the value is 21=3×7; at n=7 it is 57=3×19. The other offered values give primes.
 
-Validation: Case-insensitive, whitespace-normalized matching. ACDB is the only order satisfying all constraints.
+### L5: Counter replacement
 
-## L4 — One counterexample
+The parity of the number of black counters never changes. It starts odd, so the final counter is black.
 
-Reference answer: **9, 15, 21**.
+### C1: Search guarantee
 
-9 = 3×3, 15 = 3×5, 21 = 3×7.
+With k guesses, at most 2^k−1 possibilities can be distinguished (including the successful guesses). Six cover 63, seven cover 127.
 
-Validation: Exact set equality; order is ignored and duplicates or extra choices are rejected.
+### C2: Stair routes
 
-## L5 — Toggle invariant
+The counts satisfy f(n)=f(n−1)+f(n−2), with f(0)=f(1)=1: 1,1,2,3,5,8,13,21.
 
-Reference answer: **no**.
-
-Each move preserves the parity of the number of ON lamps; 0 is even and 5 is odd.
-
-Validation: Case-insensitive, whitespace-normalized matching. 
-
-## C1 — Follow the robot
-
-Reference answer: **3,3**.
-
-The positions are (2,0), (2,3), then (3,3).
-
-Validation: Exactly two comma-separated finite numbers, numerically matching the reference pair. Decimal representations are accepted.
-
-## C2 — Conditional machine
-
-Reference answer: **2**.
-
-3 → 4 → 2 → 1 → 2.
-
-Validation: Finite numeric equality, accepting equivalent decimal notation.
-
-## C3 — Shortest route
-
-Reference answer: **ABCD**.
+### C3: Shortest route
 
 ABCD costs 2+1+2=5; ACD costs 7; ABD costs 8.
 
-Validation: Case-insensitive, whitespace-normalized matching. The unique minimum-cost simple route is ABCD, cost 5.
+### C4: Repair the maximum
 
-## C4 — Build a machine
+Starting at zero fails for all-negative lists. Start with an actual entry; the comparisons then preserve the largest value seen.
 
-Reference answer: **ADAD**.
-
-ADAD and DDAD both give 1 → 2 → 4 → 5 → 10. The validator simulates every submitted sequence.
-
-Validation: Exactly four A/D operations; simulate from 1 and accept if final value is 10. Both ADAD and DDAD are valid.
-
-## C5 — Find the heavy token
-
-Reference answer: **2**.
+### C5: Find the heavy token
 
 Compare groups of 3, then compare 1 against 1 within the identified group of 3. One weighing has only 3 outcomes, so cannot distinguish 9 tokens.
 
-Validation: Finite numeric equality, accepting equivalent decimal notation.
+### P1: Negative division
 
-## P1 — Division in Python
+Floor division rounds down: −13 = (−3)×5+2, so the output is −3 and 2.
 
-Reference answer: **3**.
-
-// is floor division: 17 // 5 = 3.
-
-Validation: Finite numeric equality, accepting equivalent decimal notation.
-
-## P2 — String slice
-
-Reference answer: **bdf**.
+### P2: String slice
 
 Indices 1,3,5 select b,d,f.
 
-Validation: Case-insensitive, whitespace-normalized matching. 
+### P3: Unique pairs
 
-## P3 — Complete the loop
+For each i, j must run from i+1 through n−1. This avoids self-pairs and reversed duplicates.
 
-Reference answer: **range(1, 5)**.
-
-1+2+3+4 = 10.
-
-Validation: Case-insensitive, whitespace-normalized matching. 
-
-## P4 — Shared list
-
-Reference answer: **[1,2,3]**.
+### P4: Shared list
 
 b and a refer to the same list; append changes that list.
 
-Validation: Case-insensitive, whitespace-normalized matching. 
-
-## P5 — Trace a function
-
-Reference answer: **6**.
+### P5: Trace a function
 
 For i = 0,1,2,3,4 the contributions are 0,1,1,2,2; total 6.
 
-Validation: Finite numeric equality, accepting equivalent decimal notation.
+## interactive
+
+### M1: Balanced arrangement
+
+Top 1,3,5 and bottom 2,4,6 works: the top sums to 9 and each column increases. Other valid arrangements are accepted.
+
+### M2: Lattice triangle
+
+Use (0,1), (1,4), (3,0). The vectors (1,3) and (3,−1) have dot product 0 and determinant −10, so the area is 5.
+
+### M3: Curve construction
+
+The first two equations give b=−2 and a+c=2. The third gives 4a+c=5, hence a=1 and c=1.
+
+### M4: Fraction construction
+
+For example, 1/2 + 1/3 + 1/6 = 1. Also 1/2 + 1/8 + 3/8 = 1; both constructions are accepted.
+
+### M5: Degree tree
+
+Use AB, AC, AD and BE. This is connected, has four edges on five vertices, and has degrees 3,2,1,1,1. Other trees with those degrees work too.
+
+### L1: Constrained order
+
+AECDB works: A precedes E precedes C, DB is consecutive, and C is not last. Any order meeting the constraints is accepted.
+
+### L2: Switch network
+
+Press A then B (or B then A). Lamp 2 is toggled twice, leaving lamps 1 and 3 ON.
+
+### L3: Unknown machine
+
+A adds 1 modulo 4; B doubles modulo 4. AAABA visits 0,1,2,3,2,3. Other successful sequences are accepted.
+
+### L4: Latin square
+
+One completed square is 1234 / 3412 / 2143 / 4321. Every row and column has four distinct digits. Alternative completions are accepted.
+
+### L5: Logic circuit
+
+Use G1=OR(A,B), G2=AND(A,B), G3=NOT(G2), G4=AND(G1,G3); output G4. The four input pairs give 0,1,1,0.
+
+### C1: Robot program
+
+FFF L FFF follows the bottom then right edge and reaches (3,3) in seven commands.
+
+### C2: Sorting network
+
+Compare 1–2, 2–3, then 1–2. The largest reaches wire 3, and the final comparison sorts the remaining pair. The mirrored network also works.
+
+### C3: Black-box pipeline
+
+The rule is (2x+1)². Double, add one, then square. Validation checks all eleven allowed inputs.
+
+### C4: List pipeline
+
+Filter evens, remove duplicates, sort descending, then take the first three. Some reorderings also work; first 3 must come after removing unwanted values and sorting.
+
+### C5: Binary state machine
+
+Appending bit b changes remainder r to (2r+b) mod 3. The rows for r=0,1,2 are (0,1), (2,0), (1,2).
+
+### P1: Paint order
+
+The loops append (0,0), (1,0), (1,1), (2,0), (2,1), (2,2), in row-major order.
+
+### P2: Repair unique
+
+Use if not out or x != out[-1], with append inside the if. Short-circuit or protects out[-1] when out is empty.
+
+### P3: Separate the lists
+
+Copy before appending to b. Appending while aliased changes a too. Another valid solution is a = a.copy() followed by b.append(3).
+
+### P4: Comprehension repair
+
+Use x*x, range(1,n), and x % 2 == 1. The exclusive stop handles both odd and even n.
+
+### P5: Frequency debugger
+
+Use counts[x] = counts.get(x, 0) + 1, and return after the loop. This initializes unseen keys, increments repeats and returns {} for an empty list.
+
+## Validation scope
+
+`assessment.test.cjs` independently derives responses for all 40 tasks and exhausts small construction spaces, including all lattice triangles, arrangements, fraction triples, transition tables and Python repair choices. `python.test.cjs` cross-checks the bounded Python simulators against Python 3, including invalid variants and exceptions. `shell.test.cjs` checks all 40 renders, scoring, independent mode state, persistence and escaping. `navigation.test.cjs` checks instruction routes and repository-relative assets. Browser rendering and assistive-technology testing remain unverified. Difficulty and discrimination require a student pilot.
+
+The browser never executes submitted Python. Editable Python options are a fixed, finite vocabulary, modeled explicitly and validated against multiple inputs. General integer-list pipelines are also checked structurally so sample-fitting pipelines cannot pass.
+
+Revised-bank progress uses local-storage key `ioai-prototype-v2`. The old `ioai-prototype-v1` data is retained without modification; responses cannot be transferred to different questions. Returning to these revised banks restores independent answers, history, experiments, question position and submission state.

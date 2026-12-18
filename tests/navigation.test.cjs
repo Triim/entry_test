@@ -19,10 +19,11 @@ for(const mode of ['classic','interactive']){
   assert(instructions.includes('Ready to start?'));
   assert(instructions.includes(`href="assessment.html?mode=${mode}"`));
   assert(!instructions.includes('<script')); // Visiting instructions cannot alter stored progress.
-  const state={classic:{current:3,answers:{M1:750},history:{},results:false},interactive:{current:8,answers:{L3:'ACDB'},history:{},results:false}};
+  const state={classic:{current:3,answers:{M1:750},history:{},results:false},interactive:{current:8,answers:{L3:['A','A','A','B','A']},history:{},results:false}};
   const saved=JSON.stringify(state),elements=new Map();
   const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',focus(){}});return elements.get(id);};
-  const context=vm.createContext({Assessment:require('../tasks.js'),URLSearchParams,location:{search:`?mode=${mode}`},document:{getElementById:el,querySelector:el,querySelectorAll:()=>[]},localStorage:{getItem:()=>saved,setItem(){assert.fail('Opening an assessment must not rewrite progress');}}});
+  const context=vm.createContext({Assessment:require('../tasks.js'),URLSearchParams,location:{search:`?mode=${mode}`},document:{getElementById:el,querySelector:el,querySelectorAll:()=>[]},localStorage:{getItem:key=>{assert.equal(key,'ioai-prototype-v2');return saved;},setItem(){assert.fail('Opening an assessment must not rewrite progress');}}});
+  vm.runInContext(fs.readFileSync('interactive-ui.js','utf8'),context);
   vm.runInContext(script,context);
   assert.equal(vm.runInContext('mode',context),mode);
   assert.equal(vm.runInContext('JSON.stringify(current())',context),JSON.stringify(state[mode]));

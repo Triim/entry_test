@@ -1,6 +1,6 @@
 # IOAI Spain qualification prototype
 
-One static website compares **Classic** and **Interactive** assessment formats. Each mode contains 20 tasks: five each in Mathematics, Logic & Patterns, Programming without Syntax, and Python Programming. Each task earns one point. Submission shows the total, section scores, every answer's correctness, and reference reasoning. Answers can be revised after viewing results for prototype review.
+One static website compares **Classic** and **Interactive** assessment formats. Each mode contains 20 tasks: five each in Mathematics, Logic & Patterns, Programming without Syntax, and Python Programming. Each task earns one point. Submission shows the total, every answer's correctness, and worked solutions. Section metadata remains internal. Answers can be revised after viewing results for prototype review.
 
 ## Launch
 
@@ -14,28 +14,31 @@ Then visit `http://localhost:8000`. No installation, build, external requests, o
 
 ## Behavior and implementation
 
-Use the prominent Classic / Interactive switch at any time. Each mode retains its own answers, undo history, current task, and results state. Local storage preserves progress on this browser where available; blocked storage falls back to memory. Reset clears the current answer. Lamp exploration also resets with that task's Reset button. No data leaves the browser.
+The homepage links to separate Classic and Interactive instruction pages, Data Collection Requirements, and Participant Selection. Start test resumes the selected mode. The in-test mode switch preserves independent state.
 
-The prototype retains the original app's static architecture, sidebar/workspace layout, blue-and-white palette, typography, and shared CSS components. Number classification, coefficient editing, path/sequence construction, and toggle mechanics are adapted into keyboard-operable controls. The original task-specific rendering and immediate success checks were replaced with a shared paired-task renderer and submission-time validation. Some tasks deliberately use the same conventional controls in both modes because an extra manipulation would add no assessment value.
+The banks are independent: `classic-tasks.js` owns traditional questions, while `interactive-tasks.js` owns constructions, bounded simulations and validators. `tasks.js` only registers the two banks. `interactive-ui.js` provides keyboard-operable construction and experimentation controls; `script.js` provides navigation, persistence and results. The neutral visual design is shared across all pages.
 
-- `tasks.js`: task content, reference answers, worked solutions, deterministic validators.
-- `script.js`: shared shell, mode-specific controls, local state and results.
-- `docs/TASK_MATRIX.md`: paired formats, skills and provisional difficulty.
-- `docs/REFERENCE_SOLUTIONS.md`: reviewer-facing solutions and validator rules.
-- `docs/TECHNICAL_HANDOVER.md`: required production assessment data.
+Each mode saves answers, undo history, experiments, current question and submission state in local storage (`ioai-prototype-v2`). Earlier `ioai-prototype-v1` data is retained untouched, because its answers belong to different questions. Blocked storage falls back to memory. No telemetry or data transmission is implemented.
 
-Python tasks require interpreting real Python 3; submitted Python is never executed. Numeric answers use finite numerical equality; coordinate/coefficient pairs compare both numeric values; text ignores case and whitespace; multiple selections use set comparison; the operation machine simulates the proposed sequence and accepts every valid solution.
+Python tasks require Python syntax and semantics. The browser simulates a finite set of editable statements and expressions; it never executes participant-supplied code. Construction validators accept alternatives that meet the requirements. Runs show state and output rather than final correctness.
+
+- `docs/TASK_MATRIX.md`: independent task overviews, provisional difficulty, original mechanics and design references.
+- `docs/REFERENCE_SOLUTIONS.md`: worked solutions and validation scope.
+- `docs/TECHNICAL_HANDOVER.md`: production assessment considerations.
 
 ## Verification
 
 ```sh
 node tests/assessment.test.cjs
 node tests/shell.test.cjs
+node tests/navigation.test.cjs
+node tests/interactions.test.cjs
+node tests/python.test.cjs
 node --check script.js
 node --check tasks.js
 ```
 
-The tests independently derive reference values, check section counts, enumerate operation sequences, graph routes and reachable lamp states, test normalization and invalid inputs, render all 40 task/mode combinations, complete and score both modes, check independent progress and persistence, and escape submitted HTML. Shell tests use a minimal DOM harness, not a browser engine.
+The tests independently solve all 40 tasks, enumerate small construction spaces, check alternative solutions and invalid inputs, cross-check Python simulations against Python 3, exercise bound controls, render all 40 tasks, score both modes, and check navigation, persistence and escaping. Shell tests use a minimal DOM harness, not a browser engine.
 
 Responsive breakpoints, semantic navigation, labeled fields, native keyboard controls, focus styling/restoration and readable text are implemented. Actual browser rendering, keyboard traversal and screen-reader testing remain unverified: the browser tool blocked local-file access. Perform these checks before a participant pilot. Client-side validation is suitable only for this prototype; production requires secure validation as described in the handover. Difficulty is an estimate, not empirically calibrated.
 
