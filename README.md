@@ -8,7 +8,7 @@ Two independent assessments implement `docs/CLASSIC_ASSESSMENT_SPEC.md` and `doc
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000. Use HTTP rather than opening files directly: Python needs a worker. Internet access to jsDelivr is needed for the pinned Pyodide 0.29.2 runtime. No build or backend is required. Relative URLs support a repository subpath. No production Pages deployment is changed.
+Open http://127.0.0.1:8000. Use HTTP rather than opening files directly: Python needs a worker. Internet access to jsDelivr is needed for the pinned Pyodide 0.29.2 runtime. No build or backend is required. Relative URLs support a repository subpath. Production is served by the existing GitHub Pages configuration from the root of `main`: https://triim.github.io/entry_test/. No build step is required.
 
 Classic uses traditional answers, trace questions and Python writing. Interactive uses editable plots, geometric points, patterns, card sorting, robot and swap programs, balls, experiments, circuits, grids, decision trees, state machines and actual Python execution visualizations. Natural output is available; grading runs only after the assessment-wide Submit. A review page allows navigation before submission.
 
@@ -42,6 +42,6 @@ npm install --prefix /tmp/ioai-test-tools playwright
 PLAYWRIGHT_PATH=/tmp/ioai-test-tools/node_modules/playwright node tests/browser.test.cjs
 ```
 
-`ASSESSMENT_URL` can target another local URL/subpath. Browser tests check controls, dragging and keyboard alternatives, real Pyodide, timeout/recovery, persistence, final submission and mobile widths. Manual screen-reader and real mobile-device testing are still needed before a participant pilot.
+`ASSESSMENT_URL` can target another local URL/subpath. Browser tests check homepage entry into both assessments, matching major headings, Question 2 add/remove/Undo/Reset and persistence, controls, dragging and keyboard alternatives, real Pyodide, timeout/recovery, final submission and all 40 task pages at 320px and 390px. Set `ASSESSMENT_URL=https://triim.github.io/entry_test/` to verify the production site. Manual screen-reader and real mobile-device testing are still needed before a participant pilot.
 
 See the task matrix, reference solutions, implementation report and technical handover in `docs/`.

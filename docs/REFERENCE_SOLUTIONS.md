@@ -30,7 +30,7 @@ Code-writing references and all run fixtures: `tests/fixtures.cjs` and `python-h
 ## Interactive
 
 1. **M1:** heights (2.5, 11.5), line y = 2.5 + 0.9x. SSE = 5.72. Enumerating all 57² legal handle pairs gives one exact minimum and 44 pairs with SSE ≤ 7.22. (2,12) is also accepted. No error metric appears in the workspace.
-2. **L1:** three triangles, any arrangement.
+2. **L1:** one circle and one triangle, either order. The third tile retains symbols appearing in exactly one of the first two tiles. In the last row, cancel the shared square; the last column independently gives the same result.
 3. **A1:** R×7, U×4; U×4, R×7 also works. Every move must remain inside the board and avoid walls. At most 12 commands.
 4. **P1:** expression `2`, or equivalent; actual positions must be 4,6,8.
 5. **M2:** (4,3) or (4,5): equal squared distances to A/B and squared distance one to C.

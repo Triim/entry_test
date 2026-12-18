@@ -117,7 +117,7 @@ textarea:focus-visible { outline: 3px solid #506e63; outline-offset: 3px; }
 [data-handle], [data-object] { cursor: grab; touch-action: none; }
 .field input[type=range] { padding: 0; }
 .board { display: grid; gap: 3px; max-width: 480px; margin: 20px 0; }
-.robot-board { grid-template-columns: repeat(8,1fr); }
+.robot-board { grid-template-columns: repeat(8,minmax(0,1fr)); }
 .robot-board span { aspect-ratio: 1; background: #eceee8; text-align: center; display: grid; place-items: center; font-size: 24px; }
 .robot-board .wall { background: #646d67; }
 .coordinate-grid { display: grid; grid-template-columns: repeat(var(--columns),1fr); gap: 3px; max-width: 560px; }

@@ -13,7 +13,7 @@ const tasks=[
   {
     "id": "L1",
     "title": "Complete the pattern",
-    "prompt": "Complete the missing tile so that the patterns continue across rows and columns.",
+    "prompt": "Each row and each column uses the same rule to combine the symbols in the first two tiles into the third tile. Infer the rule and build the missing bottom-right tile. Symbol order does not matter; use each symbol at most once.",
     "code": null,
     "section": "Logic & Patterns",
     "difficulty": "easy",
@@ -188,6 +188,8 @@ byId('L3').prompt+=' The rule uses only addition and multiplication of the input
 byId('A5').prompt='Build a machine that accepts binary sequences whose number of ones is a multiple of three (including zero). It starts in A, reads each symbol, follows its transition, and accepts only when it finishes in A. Use A, B and C to remember the three possible counts before the next multiple of three. Examples: 00 accepted, 101 rejected, 111 accepted. Choose all six transitions. Run shows only your machine’s path and final state.';
 const initial={M1:[1,6],L1:[],A1:[],P1:'',M2:[1,1],L2:['','','','',''],A2:[],P2:'',M3:[],L3:['','',''],A3:{gates:[],output:''},P3:'def transform(values):\n    result = []\n    # Your code here\n    return result',M4:[],L4:[],A4:[0,'>0','set'],P4:byId('P4').code,M5:['','','',''],L5:['','','','','','',''],A5:['','','','','',''],P5:'def choose_candidate(quality, cost):\n    # Your code here\n    pass'};
 const clone=x=>JSON.parse(JSON.stringify(x));
+// Each third tile contains symbols appearing in exactly one of the first two.
+const patternTiles=[['circle','square'],['square'],['circle'],['circle','triangle'],['circle'],['triangle'],['square','triangle'],['circle','square']];
 const points=[[1,4],[2,3],[4,7],[6,7],[8,11],[9,10]];
 const sse=a=>points.reduce((s,[x,y])=>s+(y-a[0]-(a[1]-a[0])*x/10)**2,0);
 let minSSE=Infinity;for(let l=0;l<=56;l++)for(let r=0;r<=56;r++)minSSE=Math.min(minSSE,sse([l/4,r/4]));
@@ -208,7 +210,7 @@ function validate(t,a){try{
  if(a==null||a==='')return false;
  switch(t.id){
  case 'M1':return Array.isArray(a)&&a.length===2&&a.every(x=>Number.isFinite(x)&&x>=0&&x<=14&&Number.isInteger(x*4))&&sse(a)<=minSSE+1.5+1e-9;
- case 'L1':return Array.isArray(a)&&a.length===3&&a.every(x=>x==='triangle');
+ case 'L1':return Array.isArray(a)&&a.length===2&&a.includes('circle')&&a.includes('triangle');
  case 'A1':{if(!Array.isArray(a)||!a.length||a.length>12)return false;const r=robot(a);return r.valid&&String(r.path.at(-1))==='7,0';}
  case 'M2':return Array.isArray(a)&&a.length===2&&a.every(Number.isInteger)&&a[0]===4&&[3,5].includes(a[1]);
  case 'L2':return JSON.stringify(a)===JSON.stringify(['B','A','A','B','A']);
@@ -226,5 +228,5 @@ function validate(t,a){try{
  default:return false; // Python is graded by real execution asynchronously.
  }
  }catch{return false;}}
-const api={tasks,validate,initial,clone,points,sse,minSSE,walls,robot,swaps,toggle,lightStart,lights,circuit,objects,tree,machine,debug,shape};if(typeof module!=='undefined')module.exports=api;else root.InteractiveAssessment=api;
+const api={tasks,validate,initial,clone,patternTiles,points,sse,minSSE,walls,robot,swaps,toggle,lightStart,lights,circuit,objects,tree,machine,debug,shape};if(typeof module!=='undefined')module.exports=api;else root.InteractiveAssessment=api;
 })(globalThis);

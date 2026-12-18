@@ -14,9 +14,9 @@ Independent bank of 20 tasks. Four domains M (Mathematics), L (Logic & Patterns)
 **Grading:** For each point compute vertical residual y − (a+bx), where a is left height and b=(right−left)/10. Minimize sum of squared residuals (SSE). Enumerate all permitted handle pairs to find minimum SSE. Accept SSE ≤ minimum + 1.5; this tolerance is a provisional design choice, not displayed. Use equal visual axis units where feasible. Store both heights, distinguish untouched from answered. Reference solution: approximately y=x+2; verify exact discrete optimum and accepted configurations programmatically. Explain best-fit concept after submission without requiring least-squares terminology from participants.
 
 ### 2 · L1 — Complete the pattern
-**Prompt:** Complete the missing tile so that the patterns continue across rows and columns.
-**Workspace:** 3×3 tiles. Columns use circles, squares, triangles respectively; rows contain one, two, three identical symbols respectively. Bottom-right tile empty. Palette of shapes; add/remove symbols inside tile.
-**Key / validator:** exactly three triangles, any arrangement. No highlighting of matching features.
+**Prompt:** Each row and each column uses the same rule to combine the symbols in the first two tiles into the third tile. Infer the rule and build the missing bottom-right tile. Symbol order does not matter; use each symbol at most once.
+**Workspace:** 3×3 tiles, read left to right. Row 1: circle + square | square | circle. Row 2: circle + triangle | circle | triangle. Row 3: square + triangle | circle + square | missing. Keep the existing add/remove symbol palette; disable symbols already in the answer. Label tile coordinates and given shapes for assistive technology. No new controls.
+**Key / validator:** exactly one circle and one triangle, either order; no duplicates or other symbols. The third tile contains the symbols appearing in exactly one of the first two tiles. Shared symbols disappear. Both the last row and last column independently yield circle + triangle. The easy-tier reasoning is to infer this cancellation rule from completed lines and transfer it, without formal set notation or specialist knowledge. No intermediate correctness feedback or highlighting of matching features.
 
 ### 3 · A1 — Program the robot
 **Prompt:** Build a program that moves the robot to the target without hitting walls. Use no more than 12 commands.

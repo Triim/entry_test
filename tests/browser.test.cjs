@@ -3,7 +3,19 @@
    Serve on http://127.0.0.1:8000 first. Uses installed Chrome. */
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright'),F=require('./fixtures.cjs'),H=require('../python-harness');
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
- const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));const base=process.env.ASSESSMENT_URL||'http://127.0.0.1:8000/';await p.goto(base+'assessment.html?mode=interactive');
+ const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));const base=process.env.ASSESSMENT_URL||'http://127.0.0.1:8000/';await p.goto(base);
+ assert.equal(await p.locator('.home-links a').count(),4);
+ assert(await p.getByRole('heading',{name:'About this prototype'}).isVisible());
+ for(const mode of ['classic','interactive']){
+ await p.goto(base);await p.locator(`.home-links a[href="${mode}.html"]`).click();
+ await p.locator(`a[href="assessment.html?mode=${mode}"]`).click();
+ assert.equal(await p.locator('.question-btn').count(),20);
+ assert.equal(await p.evaluate(()=>mode),mode);
+ }
+ await p.goto(base+'data-collection.html');
+ const headingStyles=await p.locator('h1').evaluateAll(els=>els.map(el=>{const s=getComputedStyle(el);return [el.tagName,s.fontSize,s.fontWeight,s.marginTop,s.marginBottom];}));
+ assert.equal(headingStyles.length,2);assert.deepEqual(headingStyles[0],headingStyles[1]);
+ await p.goto(base+'assessment.html?mode=interactive');
  // Actual mouse drag and keyboard alternative on noisy-fit graph.
  await p.locator('[data-height="0"]').focus();await p.keyboard.press('ArrowUp');assert.equal(await p.locator('#height-0').innerText(),'1.25');const h=await p.locator('[data-handle="1"]').boundingBox();await p.mouse.move(h.x+h.width/2,h.y+h.height/2);await p.mouse.down();await p.mouse.move(h.x+h.width/2,h.y+h.height/2-30);await p.mouse.up();assert(await p.evaluate(()=>current().answers.M1[1]>6));
  // Construct every answer through bound controls, rather than setting shell state.
@@ -18,6 +30,17 @@ const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWR
  else if(id.startsWith('P'))await p.locator('#code').fill(a);
  else for(let j=0;j<a.length;j++){const el=p.locator(`[data-path="${j}"]`);if(await el.evaluate(n=>n.tagName==='SELECT'))await el.selectOption(String(a[j]));else await el.fill(String(a[j]));}
  if(!id.startsWith('P'))assert(await p.evaluate(()=>validate(tasks[current().current],current().answers[tasks[current().current].id])),id);
+ if(id==='L1'){
+ assert.equal(await p.locator('.pattern > div').count(),9);
+ assert(await p.locator('[data-action="circle"]').isDisabled());
+ await p.reload();assert.deepEqual(await p.evaluate(()=>current().answers.L1),a);
+ await p.getByRole('button',{name:'Remove circle',exact:true}).click();
+ assert.deepEqual(await p.evaluate(()=>current().answers.L1),['triangle']);
+ await p.locator('#undo').click();assert.deepEqual(await p.evaluate(()=>current().answers.L1),a);
+ await p.locator('#reset').click();assert.equal(await p.locator('.pattern button').count(),0);
+ for(const v of a.slice().reverse())await p.locator(`[data-action="${v}"]`).click();
+ assert(await p.evaluate(()=>validate(tasks[current().current],current().answers.L1)));
+ }
  if(id==='L3'){for(let j=0;j<5;j++)await p.locator('#probe').click();assert(await p.locator('#probe').isDisabled());await p.locator('#reset').click();assert(await p.locator('#probe').isDisabled());await p.reload();assert(await p.locator('#probe').isDisabled());for(let j=0;j<3;j++)await p.locator(`[data-path="${j}"]`).fill(String(a[j]));}
  assert.equal(await p.getByRole('button',{name:/^(Check|Submit)$/}).count(),0);
  }
@@ -44,7 +67,7 @@ const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWR
  }
  await p.locator('#finish').click();await p.locator('#submit').click();await p.waitForFunction(()=>document.querySelector('.score'));assert((await p.locator('.score').innerText()).startsWith('20'));
  // All 40 task pages fit mobile width, including diagrams and code workspaces.
- await p.setViewportSize({width:390,height:844});for(const mode of ['classic','interactive']){await p.locator(`[data-mode="${mode}"]`).click();for(let i=0;i<20;i++){await p.locator(`[data-go="${i}"]`).first().click();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`mobile overflow ${mode}:${i+1}`);}}
+ for(const width of [320,390]){await p.setViewportSize({width,height:844});for(const mode of ['classic','interactive']){await p.locator(`[data-mode="${mode}"]`).click();for(let i=0;i<20;i++){await p.locator(`[data-go="${i}"]`).first().click();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`mobile overflow ${width} ${mode}:${i+1}`);}}}
  await p.screenshot({path:'/tmp/ioai-mobile.png',fullPage:true});assert.deepEqual(errors,[]);
  console.log('PASS: Chrome bound controls for 20 workspaces, dragging/keyboard, budget persistence, Pyodide reference grading, actual trace, timeout/recovery, final 20/20 submission, independent progress and all 40 mobile layouts.');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

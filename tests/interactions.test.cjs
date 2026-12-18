@@ -4,6 +4,18 @@ for(const t of I.tasks.filter(t=>!t.id.startsWith('P'))){assert(ok(t.id,F[t.id])
 let min=Infinity,accepted=0;for(let l=0;l<=56;l++)for(let r=0;r<=56;r++){let sum=0;for(const [x,y] of [[1,4],[2,3],[4,7],[6,7],[8,11],[9,10]])sum+=(y-((10-x)*l+x*r)/40)**2;min=Math.min(sum,min);}
 assert(Math.abs(min-5.72)<1e-8);for(let l=0;l<=56;l++)for(let r=0;r<=56;r++){const a=[l/4,r/4],yes=I.sse(a)<=min+1.5+1e-9;assert.equal(ok('M1',a),yes);accepted+=yes;}assert.equal(accepted,44);
 assert(ok('M1',[2,12]));assert(!ok('M1',[1,6]));assert(ok('M2',[4,5]));assert(!ok('M2',[4,4]));assert(!ok('L1',['triangle','triangle']));
+// Infer the rule independently, across all complete rows and columns.
+const tiles=I.patternTiles,combine=(a,b)=>['circle','square','triangle'].filter(x=>a.includes(x)!==b.includes(x));
+for(const [a,b,c] of [[0,1,2],[3,4,5],[0,3,6],[1,4,7]])assert.deepEqual(combine(tiles[a],tiles[b]),tiles[c]);
+assert.deepEqual(combine(tiles[6],tiles[7]),['circle','triangle']);
+assert.deepEqual(combine(tiles[2],tiles[5]),['circle','triangle']);
+assert(ok('L1',['triangle','circle']));
+// Exhaust every ordered candidate up to length four, including duplicates and invalid tokens.
+for(let length=0;length<=4;length++)for(let n=0;n<4**length;n++){
+ const a=Array.from({length},(_,i)=>['circle','square','triangle','unknown'][Math.floor(n/4**i)%4]);
+ assert.equal(ok('L1',a),length===2&&new Set(a).size===2&&a.includes('circle')&&a.includes('triangle'));
+}
+assert(!ok('L1',['triangle','triangle','triangle']));
 assert(ok('A1',[...Array(4).fill('U'),...Array(7).fill('R')]));assert(!ok('A1',['U','R']));assert(!ok('A1',[...F.A1,'L']));assert(!I.robot(['L']).valid);
 assert.deepEqual(I.swaps(F.A2).at(-1),[1,2,3,4,5]);assert(!ok('A2',[0,0,0,0,0]));assert(ok('M3',F.M3.slice().reverse()));assert(!ok('L3',[13,22,'']));assert(!ok('L2',['B','A','A','B','B']));
 assert(ok('A3',{gates:[{op:'AND',u:'B',v:'A'},{op:'OR',u:'C',v:'G1'}],output:'G2'}));assert(!ok('A3',{gates:[{op:'OR',u:'G1',v:'C'}],output:'G1'}));assert(!ok('A3',{gates:[],output:'C'}));assert.equal(I.circuit({gates:[{op:'AND',u:'A',v:''}],output:'G1'},{A:1,B:0,C:0}),null);

@@ -1,6 +1,6 @@
 # Technical handover
 
-Static assessment prototype on feature/ioai-qualification-prototype; main and deployment configuration are unchanged.
+Static assessment prototype developed on feature/ioai-qualification-prototype and published by merging into main. The existing GitHub Pages configuration serves the repository root at https://triim.github.io/entry_test/. Preserve merge history; do not force-push.
 
 - Content: independent classic-tasks.js and interactive-tasks.js, registered by tasks.js.
 - Workspaces: interactive-ui.js. All grading logic is separate from controls and simulation output.
